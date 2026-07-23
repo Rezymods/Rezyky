@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REZYXKEY - Admin Panel Secure Access</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d4ff;
+            --primary-dark: #00a8cc;
+            --bg-dark: #0a0e17;
+            --bg-card: #111827;
+            --bg-input: #1f2937;
+            --text-light: #e5e7eb;
+            --text-dim: #9ca3af;
+            --border: #1f2937;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gold: #ffd700;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .hidden { display: none !important; }
+        .bg-grid {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none; z-index: 0;
+        }
+        .login-screen {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 100vh; padding: 20px; position: relative; z-index: 1;
+        }
+        .login-card {
+            background: rgba(17,24,39,0.95);
+            border: 1px solid rgba(0,212,255,0.2);
+            border-radius: 24px; padding: 40px 30px;
+            width: 100%; max-width: 400px;
+            box-shadow: 0 0 60px rgba(0,212,255,0.1);
+        }
+        .logo-container { text-align: center; margin-bottom: 30px; }
+        .shield-icon { width: 70px; height: 80px; margin: 0 auto 15px; position: relative; }
+        .shield-icon svg { width: 100%; height: 100%; filter: drop-shadow(0 0 15px rgba(0,212,255,0.6)); }
+        .brand-title {
+            font-family: 'Orbitron', sans-serif; font-size: 32px; font-weight: 900;
+            color: var(--primary); letter-spacing: 4px;
+            text-shadow: 0 0 20px rgba(0,212,255,0.5);
+        }
+        .brand-subtitle {
+            font-family: 'Orbitron', sans-serif; font-size: 11px;
+            color: var(--text-dim); letter-spacing: 3px; margin-top: 5px;
+        }
+        .input-group { margin-bottom: 20px; }
+        .input-label {
+            display: block; font-family: 'Orbitron', sans-serif; font-size: 12px;
+            letter-spacing: 2px; color: var(--text-light); margin-bottom: 10px; text-transform: uppercase;
+        }
+        .input-field {
+            width: 100%; padding: 16px 20px; background: var(--bg-input);
+            border: 1px solid var(--border); border-radius: 14px;
+            color: var(--text-light); font-size: 15px; outline: none; transition: all 0.3s;
+        }
+        .input-field:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(0,212,255,0.2); }
+        .input-field::placeholder { color: #4b5563; }
+        .btn-primary {
+            width: 100%; padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none; border-radius: 14px; color: #000;
+            font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 700;
+            letter-spacing: 3px; cursor: pointer; transition: all 0.3s; margin-top: 10px; text-transform: uppercase;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,212,255,0.4); }
+        .login-footer { text-align: center; margin-top: 25px; color: var(--text-dim); font-size: 14px; }
+        .login-footer a { color: var(--primary); text-decoration: none; font-weight: 500; }
+        .app-container { min-height: 100vh; position: relative; z-index: 1; }
+        .app-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 20px; background: rgba(17,24,39,0.9);
+            backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .header-left, .header-right { display: flex; align-items: center; gap: 12px; }
+        .header-btn {
+            width: 40px; height: 40px; border-radius: 12px; background: var(--bg-input);
+            border: 1px solid var(--border); color: var(--text-light);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.3s; position: relative;
+        }
+        .header-btn:hover { border-color: var(--primary); box-shadow: 0 0 10px rgba(0,212,255,0.2); }
+        .header-btn svg { width: 20px; height: 20px; }
+        .diamond-btn {
+            display: flex; align-items: center; gap: 6px; padding: 8px 14px;
+            background: linear-gradient(135deg, #1e3a5f, #0f172a);
+            border: 1px solid rgba(0,212,255,0.3); border-radius: 20px;
+            color: var(--primary); font-family: 'Orbitron', sans-serif; font-size: 13px;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .diamond-btn:hover { box-shadow: 0 0 15px rgba(0,212,255,0.3); }
+        .diamond-btn svg { width: 16px; height: 16px; }
+        .side-menu {
+            position: fixed; top: 0; left: -300px; width: 280px; height: 100vh;
+            background: var(--bg-card); border-right: 1px solid var(--border);
+            z-index: 200; transition: left 0.3s ease; padding: 20px;
+        }
+        .side-menu.open { left: 0; }
+        .side-menu-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6); z-index: 199; opacity: 0;
+            pointer-events: none; transition: opacity 0.3s;
+        }
+        .side-menu-overlay.open { opacity: 1; pointer-events: all; }
+        .menu-item {
+            display: flex; align-items: center; gap: 15px; padding: 15px;
+            border-radius: 12px; cursor: pointer; transition: all 0.3s;
+            margin-bottom: 5px; color: var(--text-light);
+        }
+        .menu-item:hover { background: var(--bg-input); }
+        .menu-item svg { width: 22px; height: 22px; color: var(--primary); }
+        .main-content { padding: 20px; padding-bottom: 100px; }
+        .welcome-banner {
+            background: linear-gradient(135deg, rgba(0,212,255,0.1), rgba(0,168,204,0.05));
+            border: 1px solid rgba(0,212,255,0.2); border-radius: 20px;
+            padding: 25px; margin-bottom: 20px;
+        }
+        .welcome-text { font-family: 'Orbitron', sans-serif; font-size: 18px; color: var(--primary); margin-bottom: 5px; }
+        .welcome-sub { color: var(--text-dim); font-size: 14px; }
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 15px; }
+        .card-title { font-family: 'Orbitron', sans-serif; font-size: 14px; color: var(--primary); margin-bottom: 15px; letter-spacing: 1px; }
+        .fab {
+            position: fixed; bottom: 25px; right: 25px; width: 60px; height: 60px;
+            border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none; color: #000; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 5px 25px rgba(0,212,255,0.4);
+            transition: all 0.3s; z-index: 50;
+        }
+        .fab:hover { transform: scale(1.1); }
+        .fab svg { width: 28px; height: 28px; }
+        .profile-header { text-align: center; padding: 30px 20px; }
+        .profile-avatar {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 40px; margin: 0 auto 15px; position: relative;
+            border: 3px solid rgba(0,212,255,0.3); overflow: hidden;
+        }
+        .profile-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .verified-badge { position: absolute; bottom: 0; right: 0; width: 30px; height: 30px; }
+        .profile-name { font-family: 'Orbitron', sans-serif; font-size: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .profile-id { color: var(--text-dim); font-size: 13px; margin-top: 5px; font-family: 'Orbitron', sans-serif; }
+        .profile-bio { color: var(--text-dim); margin-top: 10px; font-size: 14px; padding: 0 20px; }
+        .form-readonly { background: rgba(31,41,55,0.5); color: var(--text-dim); cursor: not-allowed; }
+        .chat-container { display: flex; flex-direction: column; height: calc(100vh - 80px); }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 15px; }
+        .message { display: flex; gap: 10px; margin-bottom: 15px; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .message-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; flex-shrink: 0; overflow: hidden;
+        }
+        .message-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .message-content { background: var(--bg-input); border-radius: 14px; padding: 12px 16px; max-width: 70%; }
+        .message-username { font-size: 12px; color: var(--primary); font-weight: 600; margin-bottom: 4px; }
+        .message-text { font-size: 14px; color: var(--text-light); word-wrap: break-word; }
+        .message-time { font-size: 10px; color: var(--text-dim); margin-top: 4px; }
+        .chat-input-area { display: flex; gap: 10px; padding: 15px; background: var(--bg-card); border-top: 1px solid var(--border); }
+        .chat-input { flex: 1; padding: 12px 18px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 25px; color: var(--text-light); outline: none; }
+        .chat-send { width: 45px; height: 45px; border-radius: 50%; background: var(--primary); border: none; color: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .wheel-container { display: flex; flex-direction: column; align-items: center; padding: 30px 20px; }
+        .wheel {
+            width: 280px; height: 280px; border-radius: 50%;
+            background: conic-gradient(var(--gold) 0deg 18deg, var(--primary) 18deg 72deg, var(--warning) 72deg 126deg, #8b5cf6 126deg 162deg, var(--success) 162deg 198deg, var(--danger) 198deg 252deg, #ec4899 252deg 306deg, #6366f1 306deg 360deg);
+            position: relative; border: 4px solid var(--border);
+            box-shadow: 0 0 40px rgba(0,212,255,0.2);
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+        .wheel-center {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 60px; height: 60px; background: var(--bg-card); border-radius: 50%;
+            border: 3px solid var(--primary); display: flex; align-items: center; justify-content: center; z-index: 2;
+        }
+        .wheel-pointer {
+            position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent;
+            border-top: 25px solid var(--danger); z-index: 3; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
+        }
+        .spin-btn {
+            margin-top: 30px; padding: 15px 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none; border-radius: 30px; color: #000;
+            font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s;
+        }
+        .spin-btn:hover:not(:disabled) { transform: scale(1.05); box-shadow: 0 10px 30px rgba(0,212,255,0.4); }
+        .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .event-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 25px; width: 100%; max-width: 350px; }
+        .stat-box { background: var(--bg-input); border-radius: 12px; padding: 15px; text-align: center; border: 1px solid var(--border); }
+        .stat-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+        .stat-value { font-family: 'Orbitron', sans-serif; font-size: 20px; color: var(--primary); margin-top: 5px; }
+        .prize-info {
+            margin-top: 20px; padding: 15px; background: rgba(0,212,255,0.05);
+            border-radius: 12px; border: 1px solid rgba(0,212,255,0.1);
+            font-size: 13px; color: var(--text-dim); line-height: 1.8;
+        }
+        .prize-info strong { color: var(--primary); }
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8); z-index: 300;
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: all; }
+        .modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 25px; width: 100%; max-width: 400px; transform: scale(0.9); transition: transform 0.3s; }
+        .modal-overlay.open .modal { transform: scale(1); }
+        .modal-title { font-family: 'Orbitron', sans-serif; font-size: 16px; color: var(--primary); margin-bottom: 20px; }
+        .user-list-item { display: flex; align-items: center; gap: 12px; padding: 15px; background: var(--bg-input); border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--border); }
+        .user-list-avatar { width: 45px; height: 45px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .user-list-info { flex: 1; }
+        .user-list-name { font-weight: 600; color: var(--text-light); }
+        .user-list-id { font-size: 12px; color: var(--text-dim); font-family: 'Orbitron', sans-serif; }
+        .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-input { flex: 1; padding: 12px 18px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; color: var(--text-light); outline: none; }
+        .search-input:focus { border-color: var(--primary); }
+        .topup-result { margin-top: 20px; padding: 20px; background: var(--bg-input); border-radius: 12px; border: 1px solid var(--border); }
+        .toast {
+            position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card); border: 1px solid var(--primary); color: var(--text-light);
+            padding: 12px 24px; border-radius: 12px; font-size: 14px; z-index: 400;
+            transition: transform 0.3s; box-shadow: 0 5px 20px rgba(0,212,255,0.2);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .chat-tabs { display: flex; gap: 10px; padding: 0 15px 15px; border-bottom: 1px solid var(--border); }
+        .chat-tab { padding: 8px 16px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 20px; color: var(--text-dim); font-size: 13px; cursor: pointer; transition: all 0.3s; }
+        .chat-tab.active { background: var(--primary); color: #000; border-color: var(--primary); }
+        .friend-item { display: flex; align-items: center; gap: 12px; padding: 15px; background: var(--bg-input); border-radius: 12px; margin-bottom: 10px; cursor: pointer; transition: all 0.3s; border: 1px solid var(--border); }
+        .friend-item:hover { border-color: var(--primary); }
+        .friend-avatar { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; font-size: 20px; overflow: hidden; }
+        .friend-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .friend-info { flex: 1; }
+        .friend-name { font-weight: 600; color: var(--text-light); }
+        .friend-status { font-size: 12px; color: var(--text-dim); }
+        @media (max-width: 480px) {
+            .login-card { padding: 30px 20px; }
+            .brand-title { font-size: 26px; }
+            .wheel { width: 240px; height: 240px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+
+    <!-- LOGIN SCREEN -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="logo-container">
+                <div class="shield-icon">
+                    <svg viewBox="0 0 100 120" fill="none">
+                        <path d="M50 5 L90 25 V55 C90 85 50 115 50 115 C50 115 10 85 10 55 V25 L50 5Z" fill="url(#shieldGrad)" stroke="#00d4ff" stroke-width="2"/>
+                        <path d="M50 25 L50 75 M35 45 L50 35 L65 45" stroke="#00d4ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs><linearGradient id="shieldGrad" x1="50" y1="5" x2="50" y2="115"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#0066aa"/></linearGradient></defs>
+                    </svg>
+                </div>
+                <div class="brand-title">REZYXKEY</div>
+                <div class="brand-subtitle">ADMIN PANEL SECURE ACCESS</div>
+            </div>
+            <div id="loginForm">
+                <div class="input-group">
+                    <label class="input-label">Username</label>
+                    <input type="text" class="input-field" id="loginUsername" placeholder="Masukkan username">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Password</label>
+                    <input type="password" class="input-field" id="loginPassword" placeholder="Masukkan password">
+                </div>
+                <button class="btn-primary" onclick="handleLogin()">LOGIN</button>
+                <div class="login-footer">Belum punya akun? <a href="#" onclick="showRegister()">Register</a></div>
+            </div>
+            <div id="registerForm" class="hidden">
+                <div class="input-group">
+                    <label class="input-label">Username</label>
+                    <input type="text" class="input-field" id="regUsername" placeholder="Buat username">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Password</label>
+                    <input type="password" class="input-field" id="regPassword" placeholder="Buat password">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Konfirmasi Password</label>
+                    <input type="password" class="input-field" id="regConfirm" placeholder="Ulangi password">
+                </div>
+                <button class="btn-primary" onclick="handleRegister()">REGISTER</button>
+                <div class="login-footer">Sudah punya akun? <a href="#" onclick="showLogin()">Login</a></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="app-container hidden" id="appContainer">
+        <header class="app-header" id="appHeader">
+            <div class="header-left">
+                <button class="header-btn" onclick="toggleMenu()">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            </div>
+            <div class="header-right">
+                <button class="header-btn" onclick="openEvent()" title="Event">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                </button>
+                <button class="header-btn" onclick="openChat()" title="Chat">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </button>
+                <button class="diamond-btn" onclick="openDiamond()">
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 12l10 10 10-10L12 2z"/></svg>
+                    <span id="diamondDisplay">0</span>
+                </button>
+                <button class="header-btn" onclick="openProfile()" title="Profile" style="overflow:hidden;">
+                    <img id="headerAvatar" src="" style="width:100%;height:100%;object-fit:cover;display:none;">
+                    <span id="headerAvatarText">👤</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="side-menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+        <div class="side-menu" id="sideMenu">
+            <div style="font-family:Orbitron;font-size:18px;color:var(--primary);margin-bottom:30px;">REZYXKEY</div>
+            <div class="menu-item" onclick="showDashboard();toggleMenu();">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span>Beranda</span>
+            </div>
+            <div class="menu-item" onclick="openProfile();toggleMenu();">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <span>Profil</span>
+            </div>
+            <div class="menu-item" onclick="openChat();toggleMenu();">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                <span>Chat</span>
+            </div>
+            <div class="menu-item" onclick="openEvent();toggleMenu();">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+                <span>Event</span>
+            </div>
+            <div class="menu-item" onclick="openDiamond();toggleMenu();">
+                <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 12l10 10 10-10L12 2z"/></svg>
+                <span>Top Up Diamond</span>
+            </div>
+            <div class="menu-item" onclick="logout()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span>Logout</span>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="main-content" id="dashboardView">
+            <div class="welcome-banner">
+                <div class="welcome-text" id="welcomeText">Selamat Datang!</div>
+                <div class="welcome-sub">Kelola akun dan eksplorasi fitur REZYXKEY</div>
+            </div>
+            <div class="card">
+                <div class="card-title">STATUS AKUN</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+                    <span style="color:var(--text-dim);">ID Pengguna</span>
+                    <span style="font-family:Orbitron;color:var(--primary);" id="dashId">-</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+                    <span style="color:var(--text-dim);">Diamond</span>
+                    <span style="font-family:Orbitron;color:var(--primary);display:flex;align-items:center;gap:5px;">
+                        <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 12l10 10 10-10L12 2z"/></svg>
+                        <span id="dashDiamond">0</span>
+                    </span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="color:var(--text-dim);">Status</span>
+                    <span style="color:var(--success);font-weight:600;">● Online</span>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">MENU CEPAT</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <button class="btn-primary" style="font-size:12px;padding:12px;" onclick="openProfile()">👤 Profil</button>
+                    <button class="btn-primary" style="font-size:12px;padding:12px;" onclick="openChat()">💬 Chat</button>
+                    <button class="btn-primary" style="font-size:12px;padding:12px;" onclick="openEvent()">🎁 Event</button>
+                    <button class="btn-primary" style="font-size:12px;padding:12px;" onclick="openDiamond()">💎 Top Up</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE VIEW -->
+        <div class="main-content hidden" id="profileView">
+            <div class="profile-header">
+                <div class="profile-avatar" id="profileAvatar">
+                    <span id="profileAvatarText" style="font-size:40px;">👤</span>
+                    <img id="profileAvatarImg" src="" style="display:none;width:100%;height:100%;object-fit:cover;">
+                    <img id="profileVerified" class="verified-badge hidden" src="https://i.ibb.co.com/Gvj6h2Xg/file-000000006a8c820780271a348bc23fcd.png" alt="Verified">
+                </div>
+                <div class="profile-name" id="profileName">-</div>
+                <div class="profile-id" id="profileId">ID: -</div>
+                <div class="profile-bio" id="profileBio">Belum ada bio</div>
+            </div>
+            <div class="card">
+                <div class="card-title">UBAH PROFIL</div>
+                <div class="input-group">
+                    <label class="input-label">Foto Profil (URL)</label>
+                    <input type="text" class="input-field" id="editAvatar" placeholder="https://...">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Bio</label>
+                    <input type="text" class="input-field" id="editBio" placeholder="Tulis bio Anda...">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Username (Tidak bisa diubah)</label>
+                    <input type="text" class="input-field form-readonly" id="editUsername" readonly>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">ID (Tidak bisa diubah)</label>
+                    <input type="text" class="input-field form-readonly" id="editId" readonly>
+                </div>
+                <button class="btn-primary" onclick="saveProfile()">SIMPAN PERUBAHAN</button>
+            </div>
+            <div class="card">
+                <div class="card-title">UBAH PASSWORD</div>
+                <div class="input-group">
+                    <label class="input-label">Password Baru</label>
+                    <input type="password" class="input-field" id="newPassword" placeholder="Password baru">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Konfirmasi Password Baru</label>
+                    <input type="password" class="input-field" id="confirmPassword" placeholder="Ulangi password baru">
+                </div>
+                <button class="btn-primary" onclick="changePassword()">UBAH PASSWORD</button>
+            </div>
+        </div>
+
+        <!-- CHAT VIEW -->
+        <div class="main-content hidden" id="chatView" style="padding:0;">
+            <div class="chat-tabs">
+                <div class="chat-tab active" onclick="switchChatTab('global',this)">🌍 Global</div>
+                <div class="chat-tab" onclick="switchChatTab('friends',this)">👥 Teman</div>
+            </div>
+            <div id="globalChatPanel">
+                <div class="chat-messages" id="globalMessages"></div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="globalMsgInput" placeholder="Kirim pesan ke global..." onkeypress="if(event.key==='Enter')sendGlobalMsg()">
+                    <button class="chat-send" onclick="sendGlobalMsg()">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div id="friendsPanel" class="hidden" style="padding:15px;">
+                <div id="friendsList"></div>
+                <div id="privateChatPanel" class="hidden">
+                    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);margin-bottom:10px;">
+                        <button class="header-btn" onclick="backToFriends()" style="width:32px;height:32px;">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <span id="privateChatName" style="font-weight:600;">-</span>
+                    </div>
+                    <div class="chat-messages" id="privateMessages" style="height:calc(100vh - 220px);"></div>
+                    <div class="chat-input-area">
+                        <input type="text" class="chat-input" id="privateMsgInput" placeholder="Kirim pesan..." onkeypress="if(event.key==='Enter')sendPrivateMsg()">
+                        <button class="chat-send" onclick="sendPrivateMsg()">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EVENT VIEW -->
+        <div class="main-content hidden" id="eventView">
+            <div class="wheel-container">
+                <div style="position:relative;">
+                    <div class="wheel-pointer"></div>
+                    <div class="wheel" id="spinWheel"></div>
+                    <div class="wheel-center">
+                        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24" style="color:var(--primary);"><path d="M12 2L2 12l10 10 10-10L12 2z"/></svg>
+                    </div>
+                </div>
+                <div style="display:flex;gap:15px;margin-top:25px;">
+                    <button class="spin-btn" id="spin1x" onclick="spinWheel(1)">1x SPIN (19 💎)</button>
+                    <button class="spin-btn" id="spin5x" onclick="spinWheel(5)">5x SPIN (79 💎)</button>
+                </div>
+                <div class="event-stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Batu Emas</div>
+                        <div class="stat-value" id="goldStones">0/3</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Diamond</div>
+                        <div class="stat-value" id="eventDiamond">0</div>
+                    </div>
+                </div>
+                <div class="prize-info">
+                    <strong>🎯 Probabilitas Hadiah:</strong><br>
+                    🥇 Batu Emas: <strong>5%</strong> (butuh 3 untuk klaim hadiah utama)<br>
+                    💎 5 Diamond: <strong>15%</strong><br>
+                    💎 15 Diamond: <strong>12%</strong><br>
+                    💎 25 Diamond: <strong>9%</strong><br>
+                    💎 50 Diamond: <strong>7%</strong><br>
+                    ❌ Zonk: <strong>52%</strong>
+                </div>
+                <div id="claimPrize" class="hidden" style="margin-top:20px;text-align:center;">
+                    <div style="color:var(--gold);font-family:Orbitron;font-size:18px;margin-bottom:10px;">🎉 Selamat! 3 Batu Emas Terkumpul!</div>
+                    <button class="btn-primary" onclick="claimGrandPrize()">KLAIM HADIAH UTAMA 🏆</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CEK ID VIEW -->
+        <div class="main-content hidden" id="cekIdView">
+            <div class="card">
+                <div class="card-title">CEK ID - DATA PENGGUNA</div>
+                <div class="search-bar">
+                    <input type="text" class="search-input" id="searchUser" placeholder="Cari username..." oninput="filterUsers()">
+                </div>
+                <div id="userList"></div>
+            </div>
+        </div>
+
+        <!-- TOP UP ADMIN VIEW -->
+        <div class="main-content hidden" id="topupView">
+            <div class="card">
+                <div class="card-title">TOP UP ADMIN PANEL</div>
+                <div class="input-group">
+                    <label class="input-label">ID Pengguna</label>
+                    <input type="text" class="input-field" id="topupId" placeholder="Masukkan ID (8-9 angka)">
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <button class="btn-primary" style="flex:1;" onclick="cekIdTopUp()">CEK ID</button>
+                    <button class="btn-primary" style="flex:1;" onclick="prosesTopUp()">TOP UP</button>
+                </div>
+                <div class="input-group" style="margin-top:15px;">
+                    <label class="input-label">Jumlah Diamond</label>
+                    <input type="number" class="input-field" id="topupAmount" placeholder="Jumlah diamond">
+                </div>
+                <div id="topupResult" class="topup-result hidden">
+                    <div style="color:var(--primary);font-weight:600;margin-bottom:10px;">Hasil Pencarian:</div>
+                    <div id="topupResultContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD FRIEND MODAL -->
+    <div class="modal-overlay" id="addFriendModal">
+        <div class="modal">
+            <div class="modal-title">TAMBAH TEMAN</div>
+            <div class="input-group">
+                <label class="input-label">Username Teman</label>
+                <input type="text" class="input-field" id="friendUsername" placeholder="Username">
+            </div>
+            <div class="input-group">
+                <label class="input-label">ID Teman</label>
+                <input type="text" class="input-field" id="friendId" placeholder="ID (8-9 angka)">
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button class="btn-primary" style="flex:1;background:var(--bg-input);color:var(--text-light);" onclick="closeModal('addFriendModal')">BATAL</button>
+                <button class="btn-primary" style="flex:1;" onclick="addFriend()">TAMBAH</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <button class="fab hidden" id="fabBtn" onclick="openAddFriend()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+    </button>
+
+    <script>
+        let currentUser = null;
+        let currentView = 'dashboard';
+        let currentChatFriend = null;
+        let isSpinning = false;
+        let wheelRotation = 0;
+
+        function initData() {
+            if (!localStorage.getItem('users')) localStorage.setItem('users', JSON.stringify({}));
+            if (!localStorage.getItem('globalChat')) localStorage.setItem('globalChat', JSON.stringify([]));
+            if (!localStorage.getItem('privateChats')) localStorage.setItem('privateChats', JSON.stringify({}));
+        }
+        function getUsers() { return JSON.parse(localStorage.getItem('users') || '{}'); }
+        function saveUsers(users) { localStorage.setItem('users', JSON.stringify(users)); }
+        function getGlobalChat() { return JSON.parse(localStorage.getItem('globalChat') || '[]'); }
+        function saveGlobalChat(msgs) { localStorage.setItem('globalChat', JSON.stringify(msgs)); }
+        function getPrivateChats() { return JSON.parse(localStorage.getItem('privateChats') || '{}'); }
+        function savePrivateChats(chats) { localStorage.setItem('privateChats', JSON.stringify(chats)); }
+        function generateId() {
+            let id = Math.floor(10000000 + Math.random() * 90000000).toString();
+            return id.substring(0, 9);
+        }
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+        function showRegister() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+        }
+        function showLogin() {
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+        }
+        function handleRegister() {
+            const u = document.getElementById('regUsername').value.trim();
+            const p = document.getElementById('regPassword').value;
+            const c = document.getElementById('regConfirm').value;
+            if (!u || !p) return showToast('Username dan password wajib diisi!');
+            if (p !== c) return showToast('Password tidak cocok!');
+            const users = getUsers();
+            if (users[u]) return showToast('Username sudah terdaftar!');
+            const id = generateId();
+            users[u] = { username: u, password: p, id: id, diamond: 0, avatar: '', bio: '', goldStones: 0, verified: false, friends: [] };
+            saveUsers(users);
+            showToast('Registrasi berhasil! Silakan login.');
+            showLogin();
+        }
+        function handleLogin() {
+            const u = document.getElementById('loginUsername').value.trim();
+            const p = document.getElementById('loginPassword').value;
+            if (u === 'CEK ID' && p === '') {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('hidden');
+                document.getElementById('appHeader').classList.add('hidden');
+                document.getElementById('fabBtn').classList.add('hidden');
+                showCekId();
+                return;
+            }
+            if (u === 'Top Up' && p === '') {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('hidden');
+                document.getElementById('appHeader').classList.add('hidden');
+                document.getElementById('fabBtn').classList.add('hidden');
+                showTopUp();
+                return;
+            }
+            if (u === 'REZY' && p === 'RezyxAdmin') {
+                const users = getUsers();
+                if (!users['REZY']) {
+                    users['REZY'] = { username: 'REZY', password: 'RezyxAdmin', id: '55555', diamond: 99999999, avatar: '', bio: 'Admin REZYXKEY', goldStones: 0, verified: true, friends: [] };
+                    saveUsers(users);
+                }
+                currentUser = users['REZY'];
+                enterApp();
+                return;
+            }
+            const users = getUsers();
+            if (!users[u]) return showToast('Username tidak ditemukan!');
+            if (users[u].password !== p) return showToast('Password salah!');
+            currentUser = users[u];
+            enterApp();
+        }
+        function enterApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('appContainer').classList.remove('hidden');
+            document.getElementById('appHeader').classList.remove('hidden');
+            document.getElementById('fabBtn').classList.remove('hidden');
+            updateHeader();
+            showDashboard();
+        }
+        function updateHeader() {
+            document.getElementById('diamondDisplay').textContent = currentUser.diamond.toLocaleString();
+            const hImg = document.getElementById('headerAvatar');
+            const hTxt = document.getElementById('headerAvatarText');
+            if (currentUser.avatar) {
+                hImg.src = currentUser.avatar;
+                hImg.style.display = 'block';
+                hTxt.style.display = 'none';
+            } else {
+                hImg.style.display = 'none';
+                hTxt.style.display = 'block';
+                hTxt.textContent = currentUser.username.charAt(0).toUpperCase();
+            }
+        }
+        function logout() { currentUser = null; location.reload(); }
+        function toggleMenu() {
+            document.getElementById('sideMenu').classList.toggle('open');
+            document.getElementById('menuOverlay').classList.toggle('open');
+        }
+        function hideAllViews() {
+            ['dashboardView','profileView','chatView','eventView','cekIdView','topupView'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+        }
+        function showDashboard() {
+            hideAllViews();
+            currentView = 'dashboard';
+            document.getElementById('dashboardView').classList.remove('hidden');
+            document.getElementById('welcomeText').textContent = 'Selamat Datang, ' + currentUser.username + '!';
+            document.getElementById('dashId').textContent = currentUser.id;
+            document.getElementById('dashDiamond').textContent = currentUser.diamond.toLocaleString();
+        }
+        function openProfile() {
+            hideAllViews();
+            currentView = 'profile';
+            document.getElementById('profileView').classList.remove('hidden');
+            document.getElementById('profileName').textContent = currentUser.username;
+            document.getElementById('profileId').textContent = 'ID: ' + currentUser.id;
+            document.getElementById('profileBio').textContent = currentUser.bio || 'Belum ada bio';
+            document.getElementById('editUsername').value = currentUser.username;
+            document.getElementById('editId').value = currentUser.id;
+            document.getElementById('editBio').value = currentUser.bio || '';
+            document.getElementById('editAvatar').value = currentUser.avatar || '';
+            const pImg = document.getElementById('profileAvatarImg');
+            const pTxt = document.getElementById('profileAvatarText');
+            const vBadge = document.getElementById('profileVerified');
+            if (currentUser.avatar) {
+                pImg.src = currentUser.avatar;
+                pImg.style.display = 'block';
+                pTxt.style.display = 'none';
+            } else {
+                pImg.style.display = 'none';
+                pTxt.style.display = 'block';
+                pTxt.textContent = currentUser.username.charAt(0).toUpperCase();
+            }
+            if (currentUser.verified) vBadge.classList.remove('hidden');
+            else vBadge.classList.add('hidden');
+        }
+        function saveProfile() {
+            const users = getUsers();
+            const avatar = document.getElementById('editAvatar').value.trim();
+            const bio = document.getElementById('editBio').value.trim();
+            users[currentUser.username].avatar = avatar;
+            users[currentUser.username].bio = bio;
+            saveUsers(users);
+            currentUser = users[currentUser.username];
+            updateHeader();
+            showToast('Profil berhasil diperbarui!');
+            openProfile();
+        }
+        function changePassword() {
+            const np = document.getElementById('newPassword').value;
+            const cp = document.getElementById('confirmPassword').value;
+            if (!np) return showToast('Password baru wajib diisi!');
+            if (np !== cp) return showToast('Password tidak cocok!');
+            const users = getUsers();
+            users[currentUser.username].password = np;
+            saveUsers(users);
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            showToast('Password berhasil diubah!');
+        }
+        function openChat() {
+            hideAllViews();
+            currentView = 'chat';
+            document.getElementById('chatView').classList.remove('hidden');
+            renderGlobalChat();
+            renderFriendsList();
+        }
+        function switchChatTab(tab, el) {
+            document.querySelectorAll('.chat-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            if (tab === 'global') {
+                document.getElementById('globalChatPanel').classList.remove('hidden');
+                document.getElementById('friendsPanel').classList.add('hidden');
+                renderGlobalChat();
+            } else {
+                document.getElementById('globalChatPanel').classList.add('hidden');
+                document.getElementById('friendsPanel').classList.remove('hidden');
+                document.getElementById('privateChatPanel').classList.add('hidden');
+                renderFriendsList();
+            }
+        }
+        function renderGlobalChat() {
+            const container = document.getElementById('globalMessages');
+            const msgs = getGlobalChat();
+            const users = getUsers();
+            container.innerHTML = '';
+            msgs.forEach(m => {
+                const u = users[m.user] || { avatar: '', username: m.user };
+                const div = document.createElement('div');
+                div.className = 'message';
+                const initial = u.avatar ? `<img src="${u.avatar}" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=font-size:16px;>${m.user.charAt(0).toUpperCase()}</span>'">` : `<span style="font-size:16px;">${m.user.charAt(0).toUpperCase()}</span>`;
+                div.innerHTML = `<div class="message-avatar">${initial}</div><div class="message-content"><div class="message-username">${m.user}</div><div class="message-text">${escapeHtml(m.text)}</div><div class="message-time">${m.time}</div></div>`;
+                container.appendChild(div);
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+        function sendGlobalMsg() {
+            const input = document.getElementById('globalMsgInput');
+            const text = input.value.trim();
+            if (!text) return;
+            const msgs = getGlobalChat();
+            msgs.push({ user: currentUser.username, text: text, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+            saveGlobalChat(msgs);
+            input.value = '';
+            renderGlobalChat();
+        }
+        function renderFriendsList() {
+            const container = document.getElementById('friendsList');
+            container.innerHTML = '';
+            const users = getUsers();
+            if (!currentUser.friends || currentUser.friends.length === 0) {
+                container.innerHTML = '<div style="text-align:center;color:var(--text-dim);padding:40px;">Belum ada teman. Tekan tombol + untuk menambah.</div>';
+                return;
+            }
+            currentUser.friends.forEach(fname => {
+                const fu = users[fname];
+                if (!fu) return;
+                const div = document.createElement('div');
+                div.className = 'friend-item';
+                div.onclick = () => openPrivateChat(fname);
+                const ava = fu.avatar ? `<img src="${fu.avatar}" onerror="this.style.display='none';this.parentElement.innerHTML='<span>${fname.charAt(0).toUpperCase()}</span>'">` : `<span>${fname.charAt(0).toUpperCase()}</span>`;
+                div.innerHTML = `<div class="friend-avatar">${ava}</div><div class="friend-info"><div class="friend-name">${fname}</div><div class="friend-status">ID: ${fu.id}</div></div>`;
+                container.appendChild(div);
+            });
+        }
+        function openPrivateChat(friendName) {
+            currentChatFriend = friendName;
+            document.getElementById('friendsList').classList.add('hidden');
+            document.getElementById('privateChatPanel').classList.remove('hidden');
+            document.getElementById('privateChatName').textContent = friendName;
+            renderPrivateChat();
+        }
+        function backToFriends() {
+            currentChatFriend = null;
+            document.getElementById('privateChatPanel').classList.add('hidden');
+            document.getElementById('friendsList').classList.remove('hidden');
+        }
+        function renderPrivateChat() {
+            const container = document.getElementById('privateMessages');
+            const chats = getPrivateChats();
+            const key = [currentUser.username, currentChatFriend].sort().join('_');
+            const msgs = chats[key] || [];
+            container.innerHTML = '';
+            msgs.forEach(m => {
+                const div = document.createElement('div');
+                div.className = 'message';
+                div.style.flexDirection = m.from === currentUser.username ? 'row-reverse' : 'row';
+                div.innerHTML = `<div class="message-avatar"><span style="font-size:16px;">${m.from.charAt(0).toUpperCase()}</span></div><div class="message-content" style="background:${m.from === currentUser.username ? 'rgba(0,212,255,0.15)' : ''}"><div class="message-username">${m.from}</div><div class="message-text">${escapeHtml(m.text)}</div><div class="message-time">${m.time}</div></div>`;
+                container.appendChild(div);
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+        function sendPrivateMsg() {
+            const input = document.getElementById('privateMsgInput');
+            const text = input.value.trim();
+            if (!text || !currentChatFriend) return;
+            const chats = getPrivateChats();
+            const key = [currentUser.username, currentChatFriend].sort().join('_');
+            if (!chats[key]) chats[key] = [];
+            chats[key].push({ from: currentUser.username, text: text, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+            savePrivateChats(chats);
+            input.value = '';
+            renderPrivateChat();
+        }
+        function openEvent() {
+            hideAllViews();
+            currentView = 'event';
+            document.getElementById('eventView').classList.remove('hidden');
+            document.getElementById('eventDiamond').textContent = currentUser.diamond;
+            document.getElementById('goldStones').textContent = (currentUser.goldStones || 0) + '/3';
+            if ((currentUser.goldStones || 0) >= 3) {
+                document.getElementById('claimPrize').classList.remove('hidden');
+            } else {
+                document.getElementById('claimPrize').classList.add('hidden');
+            }
+        }
+        function spinWheel(count) {
+            if (isSpinning) return;
+            const cost = count === 1 ? 19 : 79;
+            if (currentUser.diamond < cost) return showToast('Diamond tidak cukup!');
+            isSpinning = true;
+            document.getElementById('spin1x').disabled = true;
+            document.getElementById('spin5x').disabled = true;
+            const users = getUsers();
+            users[currentUser.username].diamond -= cost;
+            saveUsers(users);
+            currentUser = users[currentUser.username];
+            updateHeader();
+            document.getElementById('eventDiamond').textContent = currentUser.diamond;
+            let results = [];
+            for (let i = 0; i < count; i++) {
+                const r = Math.random() * 100;
+                let cum = 0;
+                let prize = null;
+                if (r < 5) prize = { name: 'Batu Emas 🥇', type: 'gold', value: 1 };
+                else if (r < 20) prize = { name: '5 Diamond 💎', type: 'diamond', value: 5 };
+                else if (r < 32) prize = { name: '15 Diamond 💎', type: 'diamond', value: 15 };
+                else if (r < 41) prize = { name: '25 Diamond 💎', type: 'diamond', value: 25 };
+                else if (r < 48) prize = { name: '50 Diamond 💎', type: 'diamond', value: 50 };
+                else prize = { name: 'Zonk ❌', type: 'zonk', value: 0 };
+                results.push(prize);
+            }
+            const wheel = document.getElementById('spinWheel');
+            const extraRot = 360 * 5 + Math.random() * 360;
+            wheelRotation += extraRot;
+            wheel.style.transform = 'rotate(' + wheelRotation + 'deg)';
+            setTimeout(() => {
+                isSpinning = false;
+                document.getElementById('spin1x').disabled = false;
+                document.getElementById('spin5x').disabled = false;
+                let totalDiamond = 0;
+                let totalGold = 0;
+                results.forEach(p => {
+                    if (p.type === 'diamond') totalDiamond += p.value;
+                    if (p.type === 'gold') totalGold += p.value;
+                });
+                const u = getUsers();
+                u[currentUser.username].diamond += totalDiamond;
+                u[currentUser.username].goldStones = (u[currentUser.username].goldStones || 0) + totalGold;
+                saveUsers(u);
+                currentUser = u[currentUser.username];
+                updateHeader();
+                document.getElementById('eventDiamond').textContent = currentUser.diamond;
+                document.getElementById('goldStones').textContent = (currentUser.goldStones || 0) + '/3';
+                if ((currentUser.goldStones || 0) >= 3) document.getElementById('claimPrize').classList.remove('hidden');
+                let msg = 'Hasil Spin: ';
+                if (count === 1) msg += results[0].name;
+                else msg += results.map(r => r.name).join(', ');
+                if (totalDiamond > 0) msg += ' (+' + totalDiamond + ' 💎)';
+                showToast(msg);
+            }, 4200);
+        }
+        function claimGrandPrize() {
+            const u = getUsers();
+            u[currentUser.username].goldStones = 0;
+            u[currentUser.username].diamond += 500;
+            saveUsers(u);
+            currentUser = u[currentUser.username];
+            updateHeader();
+            document.getElementById('goldStones').textContent = '0/3';
+            document.getElementById('eventDiamond').textContent = currentUser.diamond;
+            document.getElementById('claimPrize').classList.add('hidden');
+            showToast('🏆 Hadiah Utama Diklaim! +500 Diamond!');
+        }
+        function openDiamond() {
+            window.open('https://wa.me/628388939662?text=%2AMAUA%20TOP%20UP%20DIAMOND%20WEB%20REZY%20MIN%2A%0A%2ADITUNGGU%20BALASANNYA%202x48%20Jam%2A%0A%0AID%20KAMU%20%3A%20%0AMAUA%20BERAPA%20DM%20%3A%20%0A%0A%2ANOMOR%20DANA%20ADMIN%20%3A%20083871401179%2A', '_blank');
+        }
+        function showCekId() {
+            hideAllViews();
+            currentView = 'cekId';
+            document.getElementById('cekIdView').classList.remove('hidden');
+            renderUserList();
+        }
+        function renderUserList(filter = '') {
+            const container = document.getElementById('userList');
+            const users = getUsers();
+            container.innerHTML = '';
+            let count = 0;
+            Object.values(users).forEach(u => {
+                if (filter && !u.username.toLowerCase().includes(filter.toLowerCase())) return;
+                count++;
+                const div = document.createElement('div');
+                div.className = 'user-list-item';
+                div.innerHTML = `<div class="user-list-avatar"><span>${u.username.charAt(0).toUpperCase()}</span></div><div class="user-list-info"><div class="user-list-name">${u.username}</div><div class="user-list-id">ID: ${u.id}</div></div><div style="color:var(--text-dim);font-size:12px;">●●●●●●</div>`;
+                container.appendChild(div);
+            });
+            if (count === 0) container.innerHTML = '<div style="text-align:center;color:var(--text-dim);padding:20px;">Tidak ada pengguna ditemukan.</div>';
+        }
+        function filterUsers() {
+            const val = document.getElementById('searchUser').value.trim();
+            renderUserList(val);
+        }
+        function showTopUp() {
+            hideAllViews();
+            currentView = 'topup';
+            document.getElementById('topupView').classList.remove('hidden');
+        }
+        function cekIdTopUp() {
+            const id = document.getElementById('topupId').value.trim();
+            const users = getUsers();
+            let found = null;
+            Object.values(users).forEach(u => { if (u.id === id) found = u; });
+            const res = document.getElementById('topupResult');
+            const content = document.getElementById('topupResultContent');
+            if (found) {
+                content.innerHTML = `<div class="user-list-item" style="margin:0;"><div class="user-list-avatar"><span>${found.username.charAt(0).toUpperCase()}</span></div><div class="user-list-info"><div class="user-list-name">${found.username}</div><div class="user-list-id">ID: ${found.id} | Diamond: ${found.diamond}</div></div></div>`;
+            } else {
+                content.innerHTML = '<div style="color:var(--danger);">ID tidak ditemukan!</div>';
+            }
+            res.classList.remove('hidden');
+        }
+        function prosesTopUp() {
+            const id = document.getElementById('topupId').value.trim();
+            const amount = parseInt(document.getElementById('topupAmount').value);
+            if (!id || !amount || amount <= 0) return showToast('ID dan jumlah diamond wajib diisi!');
+            const users = getUsers();
+            let found = null;
+            Object.values(users).forEach(u => { if (u.id === id) found = u; });
+            if (!found) return showToast('ID tidak ditemukan!');
+            users[found.username].diamond += amount;
+            saveUsers(users);
+            document.getElementById('topupId').value = '';
+            document.getElementById('topupAmount').value = '';
+            document.getElementById('topupResult').classList.add('hidden');
+            showToast('Top up berhasil! ' + found.username + ' mendapat +' + amount + ' Diamond');
+        }
+        function openAddFriend() {
+            document.getElementById('addFriendModal').classList.add('open');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+        function addFriend() {
+            const fname = document.getElementById('friendUsername').value.trim();
+            const fid = document.getElementById('friendId').value.trim();
+            if (!fname || !fid) return showToast('Username dan ID wajib diisi!');
+            const users = getUsers();
+            let found = null;
+            Object.values(users).forEach(u => { if (u.username === fname && u.id === fid) found = u; });
+            if (!found) return showToast('Teman tidak ditemukan! Periksa username dan ID.');
+            if (fname === currentUser.username) return showToast('Tidak bisa menambah diri sendiri!');
+            const u = getUsers();
+            if (!u[currentUser.username].friends) u[currentUser.username].friends = [];
+            if (u[currentUser.username].friends.includes(fname)) return showToast('Teman sudah ada di daftar!');
+            u[currentUser.username].friends.push(fname);
+            saveUsers(u);
+            currentUser = u[currentUser.username];
+            document.getElementById('friendUsername').value = '';
+            document.getElementById('friendId').value = '';
+            closeModal('addFriendModal');
+            showToast('Teman berhasil ditambahkan!');
+            if (currentView === 'chat') renderFriendsList();
+        }
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        initData();
+    </script>
+</body>
+</html>
